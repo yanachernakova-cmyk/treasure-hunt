@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hidden Haven Hunt</title>
+    <style>
+      :root {
+        --bg-sky: #dfeff7;
+        --bg-mist: #f4fbf9;
+        --sea: #a6d8d0;
+        --leaf: #79b8a2;
+        --leaf-dark: #4a8f77;
+        --wood: #d6b68b;
+        --stone: #9bb2b7;
+        --accent: #ffb26b;
+        --accent-strong: #f28b3c;
+        --ink: #21404f;
+        --shadow: rgba(33, 64, 79, 0.18);
+        --glow: rgba(255, 178, 107, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Trebuchet MS", "Gill Sans", "Lucida Sans", sans-serif;
+        color: var(--ink);
+        background: linear-gradient(160deg, var(--bg-sky), var(--bg-mist));
+        min-height: 100vh;
+      }
+
+      button {
+        font: inherit;
+        border: none;
+        cursor: pointer;
+        padding: 0.9rem 1.6rem;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ink);
+        font-weight: 700;
+        box-shadow: 0 12px 24px -16px var(--shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 30px -18px var(--shadow);
+      }
+
+      button.secondary {
+        background: white;
+        border: 1px solid rgba(33, 64, 79, 0.15);
+      }
+
+      .screen {
+        min-height: 100vh;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1.5rem 3rem;
+      }
+
+      .screen.active {
+        display: flex;
+      }
+
+      .card {
+        width: min(900px, 92vw);
+        background: white;
+        border-radius: 28px;
+        padding: clamp(1.5rem, 3vw, 2.8rem);
+        box-shadow: 0 22px 60px -30px var(--shadow);
+      }
+
+      .title {
+        font-size: clamp(2rem, 3.4vw, 3rem);
+        margin-bottom: 0.6rem;
+        letter-spacing: 0.02em;
+      }
+
+      .subtitle {
+        font-size: clamp(1rem, 2vw, 1.25rem);
+        line-height: 1.5;
+        color: #375a6a;
+        margin-bottom: 1.6rem;
+      }
+
+      .start-layout {
+        display: grid;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .start-panel {
+        background: linear-gradient(150deg, #ffffff, #f2fbf7);
+        padding: 1.4rem 1.6rem;
+        border-radius: 20px;
+        border: 1px solid rgba(33, 64, 79, 0.08);
+      }
+
+      .start-panel ul {
+        margin: 0.6rem 0 0;
+        padding-left: 1.1rem;
+      }
+
+      .start-panel li {
+        margin-bottom: 0.5rem;
+      }
+
+      .start-visual {
+        border-radius: 20px;
+        background: linear-gradient(120deg, #e8f6f3, #fef6ea);
+        padding: 1.4rem;
+        display: grid;
+        gap: 1rem;
+        align-content: center;
+        justify-items: center;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .sparkle {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        background: radial-gradient(circle at 30% 30%, #fff, #ffe2c4 60%, #f6b36a);
+        box-shadow: 0 16px 30px -20px var(--shadow);
+        position: relative;
+      }
+
+      .sparkle::before,
+      .sparkle::after {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border: 2px dashed rgba(33, 64, 79, 0.2);
+        border-radius: 14px;
+        animation: spin 6s linear infinite;
+      }
+
+      .sparkle::after {
+        inset: 18px;
+        animation-direction: reverse;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .game-wrap {
+        width: min(1000px, 96vw);
+      }
+
+      .hud {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .timer {
+        font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+        font-weight: 800;
+        color: var(--accent-strong);
+        background: #fff7ef;
+        padding: 0.4rem 1rem;
+        border-radius: 16px;
+        border: 2px solid rgba(242, 139, 60, 0.2);
+        min-width: 140px;
+        text-align: center;
+      }
+
+      .counter {
+        font-size: clamp(1rem, 2.2vw, 1.3rem);
+        font-weight: 700;
+        background: #eef8f5;
+        padding: 0.5rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(33, 64, 79, 0.12);
+      }
+
+      .scene {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 26px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #dbeffd 0%, #e9f7f6 55%, #fef6ea 100%);
+        border: 2px solid rgba(33, 64, 79, 0.08);
+        box-shadow: inset 0 0 40px rgba(160, 196, 201, 0.3);
+      }
+
+      .photo-scene {
+        background: url("background1.png") center/cover no-repeat;
+      }
+
+      .photo-scene .scene-decor {
+        display: none;
+      }
+
+      .ground {
+        position: absolute;
+        bottom: -10%;
+        left: -5%;
+        width: 110%;
+        height: 48%;
+        background: linear-gradient(180deg, #b9e2d6, #8ec6b0);
+        border-radius: 50% 50% 0 0;
+      }
+
+      .pond {
+        position: absolute;
+        bottom: 6%;
+        left: 18%;
+        width: 26%;
+        height: 18%;
+        background: radial-gradient(circle at 40% 30%, #e7fffd, #86cfd1);
+        border-radius: 50%;
+        box-shadow: inset 0 0 12px rgba(33, 64, 79, 0.12);
+      }
+
+      .hill {
+        position: absolute;
+        bottom: 18%;
+        right: -10%;
+        width: 50%;
+        height: 35%;
+        background: linear-gradient(160deg, #cfe7db, #7ab39a);
+        border-radius: 50%;
+      }
+
+      .shelf {
+        position: absolute;
+        left: 6%;
+        bottom: 26%;
+        width: 30%;
+        height: 30%;
+        background: linear-gradient(180deg, #f7e4c6, #d6b68b);
+        border-radius: 18px;
+        box-shadow: 0 14px 20px -18px var(--shadow);
+      }
+
+      .shelf::before {
+        content: "";
+        position: absolute;
+        inset: 12px 10px 14px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #fef6ea, #e7d1aa);
+      }
+
+      .books {
+        position: absolute;
+        bottom: 12%;
+        left: 14%;
+        width: 20%;
+        height: 6%;
+        background: linear-gradient(90deg, #85a8b4 0 30%, #a5c4a8 30% 60%, #e1a376 60% 100%);
+        border-radius: 8px;
+        opacity: 0.7;
+      }
+
+      .plant {
+        position: absolute;
+        right: 16%;
+        bottom: 32%;
+        width: 18%;
+        height: 28%;
+      }
+
+      .plant .pot {
+        position: absolute;
+        bottom: 0;
+        left: 25%;
+        width: 50%;
+        height: 30%;
+        background: linear-gradient(180deg, #f3c5a5, #de9e72);
+        border-radius: 12px 12px 18px 18px;
+      }
+
+      .plant .leaf {
+        position: absolute;
+        bottom: 20%;
+        left: 0;
+        width: 100%;
+        height: 80%;
+        background: radial-gradient(circle at 50% 20%, #b3e1c7, #66ad91);
+        border-radius: 50% 50% 45% 45%;
+        transform: rotate(-6deg);
+      }
+
+      .window {
+        position: absolute;
+        top: 10%;
+        right: 8%;
+        width: 24%;
+        height: 34%;
+        background: linear-gradient(180deg, #bfe3ff, #f3fbff);
+        border-radius: 16px;
+        border: 2px solid rgba(33, 64, 79, 0.12);
+      }
+
+      .window::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(33, 64, 79, 0.14);
+        border-radius: 10px;
+      }
+
+      .cushion {
+        position: absolute;
+        bottom: 18%;
+        left: 42%;
+        width: 24%;
+        height: 16%;
+        background: linear-gradient(180deg, #ffe0b9, #ffc188);
+        border-radius: 26px;
+        box-shadow: 0 12px 24px -18px var(--shadow);
+      }
+
+      .wall-art {
+        position: absolute;
+        top: 16%;
+        left: 40%;
+        width: 16%;
+        height: 18%;
+        background: linear-gradient(160deg, #ffffff, #e2f4ee);
+        border-radius: 18px;
+        border: 1px solid rgba(33, 64, 79, 0.1);
+      }
+
+      .hidden-object {
+        position: absolute;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: transparent;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      }
+
+      .hidden-object::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        opacity: 0;
+        transform: scale(0.6);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      .hidden-object:hover::after {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 14px var(--glow);
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .hidden-object.found {
+        pointer-events: none;
+        animation: pop 0.5s ease;
+      }
+
+      .hidden-object.found::after {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      @keyframes pop {
+        0% {
+          transform: scale(0.6);
+          opacity: 0.3;
+        }
+        60% {
+          transform: scale(1.15);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .object-key::after {
+        background: radial-gradient(circle at 30% 30%, #fff7de, #ffcc7e 55%, #d9933a);
+        border-radius: 10px;
+      }
+
+      .object-coin::after {
+        background: radial-gradient(circle at 40% 35%, #fff5d0, #ffc96a 60%, #e18d2f);
+        border-radius: 50%;
+      }
+
+      .object-star::after {
+        background: conic-gradient(from 90deg, #fff6c4, #ffd77b, #ffd77b, #fff6c4);
+        clip-path: polygon(
+          50% 0%,
+          61% 38%,
+          100% 38%,
+          68% 60%,
+          80% 100%,
+          50% 74%,
+          20% 100%,
+          32% 60%,
+          0% 38%,
+          39% 38%
+        );
+      }
+
+      .object-butterfly::after {
+        background: radial-gradient(circle at 30% 40%, #ffd9f2, #ffa3d8 60%, #f26aa9);
+        border-radius: 45% 55% 50% 50%;
+      }
+
+      .object-gem::after {
+        background: linear-gradient(135deg, #daf8ff, #7fd1e5 60%, #2b7b94);
+        clip-path: polygon(50% 0%, 90% 30%, 70% 100%, 30% 100%, 10% 30%);
+      }
+
+      .object-feather::after {
+        background: linear-gradient(160deg, #e7f7ef, #9ad8c5 70%, #4a8f77);
+        border-radius: 50% 50% 60% 60%;
+      }
+
+      .object-shell::after {
+        background: radial-gradient(circle at 50% 30%, #fef0d9, #f2c9a0 65%, #d89a6d);
+        border-radius: 50% 50% 40% 40%;
+      }
+
+      .fortune-card {
+        background: linear-gradient(140deg, #ffffff, #f3fbf8);
+        border-radius: 24px;
+        padding: clamp(1.5rem, 3vw, 2.4rem);
+        border: 1px solid rgba(33, 64, 79, 0.1);
+        box-shadow: 0 20px 50px -30px var(--shadow);
+        position: relative;
+        overflow: hidden;
+        animation: rise 0.6s ease;
+      }
+
+      .fortune-card::before {
+        content: "";
+        position: absolute;
+        top: -40%;
+        right: -20%;
+        width: 60%;
+        height: 70%;
+        background: radial-gradient(circle, rgba(255, 178, 107, 0.35), transparent 70%);
+      }
+
+      .fortune-card::after {
+        content: "";
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 50%;
+        height: 60%;
+        background: radial-gradient(circle, rgba(122, 179, 154, 0.28), transparent 70%);
+      }
+
+      .fortune-text {
+        font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+        line-height: 1.5;
+        margin: 1rem 0 1.6rem;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.8rem;
+        margin-top: 1.2rem;
+      }
+
+      .metric {
+        background: #f7fbfb;
+        border-radius: 16px;
+        padding: 0.7rem 1rem;
+        border: 1px solid rgba(33, 64, 79, 0.08);
+        font-weight: 600;
+      }
+
+      .share-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 1.4rem;
+      }
+
+      .share-row button {
+        flex: 1 1 160px;
+      }
+
+      .status-note {
+        margin-top: 0.5rem;
+        color: #557381;
+        font-size: 0.95rem;
+      }
+
+      .end-backdrop {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .end-backdrop::before,
+      .end-backdrop::after {
+        content: "";
+        position: absolute;
+        width: 48vmin;
+        height: 48vmin;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(166, 216, 208, 0.35), transparent 70%);
+        animation: float 10s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .end-backdrop::before {
+        top: -20vmin;
+        left: -10vmin;
+      }
+
+      .end-backdrop::after {
+        bottom: -22vmin;
+        right: -8vmin;
+        background: radial-gradient(circle, rgba(255, 178, 107, 0.28), transparent 70%);
+        animation-delay: 2s;
+      }
+
+      .glow-spark {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.4) 40%,
+          rgba(255, 255, 255, 0) 70%
+        );
+        transform: translateX(-60%);
+        animation: sweep 8s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) translateX(0) scale(1);
+        }
+        50% {
+          transform: translateY(20px) translateX(10px) scale(1.05);
+        }
+      }
+
+      @keyframes sweep {
+        0%,
+        60% {
+          opacity: 0.2;
+          transform: translateX(-60%);
+        }
+        100% {
+          opacity: 0.6;
+          transform: translateX(120%);
+        }
+      }
+
+      @keyframes rise {
+        0% {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .hud {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .scene {
+          aspect-ratio: 4 / 3;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="screen active" id="start-screen">
+      <div class="card start-layout">
+        <div>
+          <div class="title">Hidden Haven Hunt</div>
+          <div class="subtitle">
+            Find five hidden keepsakes tucked into this calm reading nook. You have
+            60 seconds, so follow the hints and trust your instincts.
+          </div>
+          <div class="start-panel">
+            <strong>How to play</strong>
+            <ul>
+              <li>Hover around the scene to reveal a soft glow.</li>
+              <li>Click the five hidden objects to collect them.</li>
+              <li>The hunt ends when time runs out or all items are found.</li>
+            </ul>
+          </div>
+          <div style="margin-top: 1.6rem;">
+            <button id="begin-btn">Begin Hunt</button>
+          </div>
+        </div>
+        <div class="start-visual">
+          <div class="sparkle"></div>
+          <div>Soft clues. Quick thinking. Big fortune.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="game-screen">
+      <div class="game-wrap">
+        <div class="hud">
+          <div class="timer" id="timer">01:00</div>
+          <div class="counter" id="counter">0/5 objects found</div>
+        </div>
+        <div class="scene photo-scene" id="scene">
+          <div class="ground scene-decor"></div>
+          <div class="pond scene-decor"></div>
+          <div class="hill scene-decor"></div>
+          <div class="shelf scene-decor"></div>
+          <div class="books scene-decor"></div>
+          <div class="plant scene-decor">
+            <div class="leaf"></div>
+            <div class="pot"></div>
+          </div>
+          <div class="window scene-decor"></div>
+          <div class="cushion scene-decor"></div>
+          <div class="wall-art scene-decor"></div>
+
+          <button
+            class="hidden-object object-key"
+            data-name="key"
+            style="top: 55%; left: 72%;"
+            aria-label="Hidden key"
+          ></button>
+          <button
+            class="hidden-object object-coin"
+            data-name="coin"
+            style="top: 70%; left: 50%;"
+            aria-label="Hidden coin"
+          ></button>
+          <button
+            class="hidden-object object-star"
+            data-name="star"
+            style="top: 18%; left: 58%;"
+            aria-label="Hidden star"
+          ></button>
+          <button
+            class="hidden-object object-butterfly"
+            data-name="butterfly"
+            style="top: 30%; left: 20%;"
+            aria-label="Hidden butterfly"
+          ></button>
+          <button
+            class="hidden-object object-gem"
+            data-name="gem"
+            style="top: 48%; left: 24%;"
+            aria-label="Hidden gem"
+          ></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen end-backdrop" id="end-screen">
+      <div class="glow-spark"></div>
+      <div class="card">
+        <div class="title">Your Fortune</div>
+        <div class="fortune-card">
+          <div class="fortune-text" id="fortune-text"></div>
+          <div class="metrics">
+            <div class="metric" id="metric-objects"></div>
+            <div class="metric" id="metric-time"></div>
+            <div class="metric" id="metric-accuracy"></div>
+          </div>
+          <div class="status-note" id="share-status"></div>
+          <div class="share-row">
+            <button id="share-twitter">Share on X</button>
+            <button id="share-linkedin">Share on LinkedIn</button>
+            <button id="share-copy" class="secondary">Copy to clipboard</button>
+          </div>
+        </div>
+        <div style="margin-top: 1.6rem;">
+          <button id="play-again">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const TOTAL_OBJECTS = 5;
+      const GAME_SECONDS = 60;
+
+      const screens = {
+        start: document.getElementById("start-screen"),
+        game: document.getElementById("game-screen"),
+        end: document.getElementById("end-screen"),
+      };
+
+      const beginBtn = document.getElementById("begin-btn");
+      const playAgainBtn = document.getElementById("play-again");
+      const timerEl = document.getElementById("timer");
+      const counterEl = document.getElementById("counter");
+      const fortuneText = document.getElementById("fortune-text");
+      const metricObjects = document.getElementById("metric-objects");
+      const metricTime = document.getElementById("metric-time");
+      const metricAccuracy = document.getElementById("metric-accuracy");
+      const shareStatus = document.getElementById("share-status");
+      const shareTwitter = document.getElementById("share-twitter");
+      const shareLinkedIn = document.getElementById("share-linkedin");
+      const shareCopy = document.getElementById("share-copy");
+
+      const objects = Array.from(document.querySelectorAll(".hidden-object"));
+      let timerId = null;
+      let timeLeft = GAME_SECONDS;
+      let foundCount = 0;
+      let totalClicks = 0;
+      let gameActive = false;
+      let finalFortune = "";
+
+      const fortunes = {
+        fast:
+          "You think in patterns others miss. The best solutions are often hiding in plain sight.",
+        steady:
+          "Balance is your superpower. You know when to move fast and when to look closer.",
+        close:
+          "Attention to detail sets you apart. Great work finds what others overlook.",
+        partial:
+          "You're brave enough to try, wise enough to know when good enough is perfect.",
+        low:
+          "The journey matters more than the destination. Your curiosity leads you to unexpected places.",
+      };
+
+      function showScreen(target) {
+        Object.values(screens).forEach((screen) =>
+          screen.classList.remove("active")
+        );
+        screens[target].classList.add("active");
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60)
+          .toString()
+          .padStart(2, "0");
+        const secs = Math.floor(seconds % 60)
+          .toString()
+          .padStart(2, "0");
+        return `${mins}:${secs}`;
+      }
+
+      function updateCounter() {
+        counterEl.textContent = `${foundCount}/${TOTAL_OBJECTS} objects found`;
+      }
+
+      function updateTimer() {
+        timerEl.textContent = formatTime(timeLeft);
+      }
+
+      function startTimer() {
+        timerId = setInterval(() => {
+          timeLeft -= 1;
+          updateTimer();
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateTimer();
+            endGame();
+          }
+        }, 1000);
+      }
+
+      function resetObjects() {
+        objects.forEach((obj) => {
+          obj.classList.remove("found");
+          obj.dataset.found = "false";
+        });
+      }
+
+      function randomizeObjectPositions() {
+        const placements = [];
+        const minDistance = 70;
+        const size = 48;
+        const padding = 10;
+
+        objects.forEach((obj) => {
+          let placed = false;
+          let attempts = 0;
+
+          while (!placed && attempts < 80) {
+            const left = Math.random() * (100 - (size + padding) / 8);
+            const top = Math.random() * (100 - (size + padding) / 4);
+
+            const leftPx = (left / 100) * window.innerWidth;
+            const topPx = (top / 100) * window.innerHeight;
+
+            const tooClose = placements.some((pos) => {
+              const dx = pos.left - leftPx;
+              const dy = pos.top - topPx;
+              return Math.hypot(dx, dy) < minDistance;
+            });
+
+            if (!tooClose) {
+              obj.style.left = `${left}%`;
+              obj.style.top = `${top}%`;
+              placements.push({ left: leftPx, top: topPx });
+              placed = true;
+            }
+
+            attempts += 1;
+          }
+        });
+      }
+
+      function startGame() {
+        foundCount = 0;
+        totalClicks = 0;
+        timeLeft = GAME_SECONDS;
+        gameActive = true;
+        updateCounter();
+        updateTimer();
+        shareStatus.textContent = "";
+        resetObjects();
+        randomizeObjectPositions();
+        showScreen("game");
+        clearInterval(timerId);
+        startTimer();
+      }
+
+      function getFortune() {
+        if (foundCount === TOTAL_OBJECTS) {
+          if (timeLeft >= 40) {
+            return fortunes.fast;
+          }
+          if (timeLeft >= 20) {
+            return fortunes.steady;
+          }
+          return fortunes.close;
+        }
+        if (foundCount >= 3) {
+          return fortunes.partial;
+        }
+        return fortunes.low;
+      }
+
+      function endGame() {
+        if (!gameActive) return;
+        gameActive = false;
+        clearInterval(timerId);
+        finalFortune = getFortune();
+
+        fortuneText.textContent = finalFortune;
+        metricObjects.textContent = `Objects found: ${foundCount}/${TOTAL_OBJECTS}`;
+        metricTime.textContent = `Time remaining: ${formatTime(timeLeft)}`;
+        const accuracy =
+          totalClicks === 0
+            ? 0
+            : Math.round((foundCount / totalClicks) * 100);
+        metricAccuracy.textContent = `Click accuracy: ${accuracy}%`;
+
+        showScreen("end");
+      }
+
+      function handleObjectClick(event) {
+        if (!gameActive) return;
+        totalClicks += 1;
+        const target = event.currentTarget;
+        if (target.dataset.found === "true") return;
+        target.dataset.found = "true";
+        target.classList.add("found");
+        foundCount += 1;
+        updateCounter();
+
+        if (foundCount === TOTAL_OBJECTS) {
+          endGame();
+        }
+      }
+
+      function getShareText() {
+        const fortuneText = finalFortune || fortunes.low;
+        const link = window.location.href;
+        return `My fortune: "${fortuneText}" What's yours? 🔮 ${link}`;
+      }
+
+      function openShare(url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      function shareOnTwitter() {
+        const text = encodeURIComponent(getShareText());
+        openShare(`https://twitter.com/intent/tweet?text=${text}`);
+      }
+
+      function shareOnLinkedIn() {
+        const text = encodeURIComponent(getShareText());
+        const url = encodeURIComponent(window.location.href);
+        openShare(
+          `https://www.linkedin.com/sharing/share-offsite/?url=${url}&summary=${text}`
+        );
+      }
+
+      async function copyToClipboard() {
+        try {
+          await navigator.clipboard.writeText(getShareText());
+          shareStatus.textContent = "Copied to clipboard.";
+        } catch (error) {
+          shareStatus.textContent =
+            "Clipboard copy failed. Select and copy the text manually.";
+        }
+      }
+
+      objects.forEach((obj) => {
+        obj.addEventListener("click", handleObjectClick);
+      });
+
+      beginBtn.addEventListener("click", startGame);
+      playAgainBtn.addEventListener("click", startGame);
+      shareTwitter.addEventListener("click", shareOnTwitter);
+      shareLinkedIn.addEventListener("click", shareOnLinkedIn);
+      shareCopy.addEventListener("click", copyToClipboard);
+
+      updateCounter();
+      updateTimer();
+    </script>
+  </body>
+</html>
